@@ -45,10 +45,13 @@ def qwk(truth,pred,k):
  actual=sum((i-j)**2*cm[i][j] for i in range(k) for j in range(k));expected=sum((i-j)**2*sum(cm[i])*sum(r[j] for r in cm)/n for i in range(k) for j in range(k))
  return 1-actual/expected if expected else None
 def fit(rows,feature,k):
+ if type(k)!=int or k<2:raise ValueError('At least two integer classes required')
+ training=[r for r in rows if r['split']=='train']
+ if any(type(r['label'])!=int or not 0<=r['label']<k for r in training):raise ValueError('Training labels must be integer classes in range')
  train=[(feature(r['data']),r['label']) for r in rows if r['split']=='train']
  if not train:raise ValueError('Training data required')
  width=len(train[0][0]);x=[v for v,_ in train]
- if not width or any(len(v)!=width or any(not math.isfinite(t) for t in v) for v in x):raise ValueError('Finite consistent features required')
+ if not width or any(len(v)!=width or any(type(t) not in (int,float) or not math.isfinite(t) for t in v) for v in x):raise ValueError('Finite consistent features required')
  mean=[sum(v[j] for v in x)/len(x) for j in range(width)];sd=[math.sqrt(sum((v[j]-mean[j])**2 for v in x)/len(x)) or 1 for j in range(width)]
  centers=[]
  for label in range(k):
